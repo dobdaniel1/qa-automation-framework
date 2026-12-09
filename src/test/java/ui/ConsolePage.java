@@ -14,8 +14,23 @@ class ConsolePage {
 
     ConsolePage open(String baseUrl) {
         page.navigate(baseUrl + "/");
+        page.getByTestId("sign-in-form").waitFor();
+        return this;
+    }
+
+    ConsolePage signIn(String operatorKey) {
+        trySignIn(operatorKey);
         page.getByTestId("host-host-a").waitFor();
         return this;
+    }
+
+    void trySignIn(String operatorKey) {
+        page.getByTestId("operator-key").fill(operatorKey);
+        page.getByTestId("sign-in").click();
+    }
+
+    Locator signInError() {
+        return page.getByTestId("sign-in-error");
     }
 
     ConsolePage send(String pan, long amount) {

@@ -1,5 +1,6 @@
 function fn() {
   var baseUrl = karate.properties['baseUrl'] || karate.env || 'http://localhost:8000';
+  var operatorKey = karate.properties['operatorKey'] || 'local-operator-key';
   var expiry = java.time.LocalDate.now().plusYears(2).format(java.time.format.DateTimeFormatter.ofPattern('yyMM'));
 
   function stan() {
@@ -14,6 +15,8 @@ function fn() {
     return karate.merge(base, overrides || {});
   }
 
+  // The operator key may act for any terminal, so one header covers every scenario.
+  karate.configure('headers', { Authorization: 'Bearer ' + operatorKey });
   karate.configure('connectTimeout', 5000);
   karate.configure('readTimeout', 10000);
   return { baseUrl: baseUrl, txn: txn, stan: stan, expiry: expiry };

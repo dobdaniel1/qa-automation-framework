@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 class ConsoleUiTest {
 
     private static final String BASE_URL = System.getProperty("baseUrl", "http://localhost:8000");
+    private static final String OPERATOR_KEY = System.getProperty("operatorKey", "local-operator-key");
 
     private static Playwright playwright;
     private static Browser browser;
@@ -40,11 +41,12 @@ class ConsoleUiTest {
     @BeforeEach
     void setUp() {
         APIRequestContext api = playwright.request().newContext();
-        api.post(BASE_URL + "/v1/admin/reset", RequestOptions.create());
+        api.post(BASE_URL + "/v1/admin/reset",
+            RequestOptions.create().setHeader("Authorization", "Bearer " + OPERATOR_KEY));
         api.dispose();
         context = browser.newContext();
         Page page = context.newPage();
-        console = new ConsolePage(page).open(BASE_URL);
+        console = new ConsolePage(page).open(BASE_URL).signIn(OPERATOR_KEY);
     }
 
     @AfterEach
@@ -88,5 +90,14 @@ class ConsoleUiTest {
 
         console.closeBatch();
         assertThat(console.batchResult()).hasText(Pattern.compile("Batch closed: 1 transactions, 566: net 25\\.00"));
+    }
+
+    @Test
+    void wrongOperatorKeyIsRefused() {
+        Page page = context.newPage();
+        ConsolePage fresh = new ConsolePage(page).open(BASE_URL);
+        fresh.trySignIn("not-the-key");
+        assertThat(fresh.signInError()).hasText("That key was not accepted.");
+        assertThat(page.getByTestId("transactions")).isHidden();
     }
 }

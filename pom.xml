@@ -16,6 +16,8 @@
     <playwright.version>1.49.0</playwright.version>
     <junit.version>5.11.3</junit.version>
     <switch.url>http://localhost:8000</switch.url>
+    <!-- The operator key may act for any terminal -->
+    <switch.operatorKey>local-operator-key</switch.operatorKey>
   </properties>
 
   <dependencies>
@@ -48,6 +50,7 @@
         <configuration>
           <systemPropertyVariables>
             <baseUrl>${switch.url}</baseUrl>
+            <operatorKey>${switch.operatorKey}</operatorKey>
           </systemPropertyVariables>
           <argLine>-Dfile.encoding=UTF-8</argLine>
         </configuration>

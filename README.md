@@ -23,9 +23,9 @@ The system under test is [payment-switch-simulator](https://github.com/dobdaniel
 | Reversals | Karate | Reverse, repeat safely, reject declined and unknown, store and forward while the host is down |
 | Settlement | Karate | Batch totals exclude declined and reversed items, empty batch, no reversal after settlement |
 | Reconciliation | Karate | Clean match, plus amount mismatch, missing on each side and duplicate host records |
-| Console UI | Playwright | Approve, decline, failover via host controls, reverse then close batch |
+| Console UI | Playwright | Operator sign-in (wrong key refused), approve, decline, failover via host controls, reverse then close batch |
 
-39 API scenarios and 4 UI tests.
+39 API scenarios and 5 UI tests.
 
 ## Project layout
 
@@ -55,7 +55,7 @@ Run the tests (Java 17+, Maven):
 mvn test                      # everything
 mvn test -Dgroups=api         # Karate only
 mvn test -Dgroups=ui          # Playwright only
-mvn test -Dswitch.url=http://other-host:8000
+mvn test -Dswitch.url=http://other-host:8000 -Dswitch.operatorKey=...
 ```
 
 First UI run only: `mvn test-compile exec:java -Dexec.args="install chromium"`
