@@ -7,14 +7,14 @@ Feature: Reversals
     * def approved = call read('classpath:common/send.feature') { body: '#(txn())' }
     * def id = approved.response.id
 
-  Scenario: Approved transaction is reversed
+  Scenario: Check that an approved transaction can be reversed
     Given path '/v1/transactions', id, 'reversal'
     When method post
     Then status 200
     And match response.status == 'REVERSED'
     And match response.reversed_at == '#string'
 
-  Scenario: Reversal is idempotent
+  Scenario: Check that reversing twice returns the same reversal
     Given path '/v1/transactions', id, 'reversal'
     When method post
     Then status 200
@@ -24,18 +24,18 @@ Feature: Reversals
     Then status 200
     And match response == first
 
-  Scenario: Declined transaction cannot be reversed
+  Scenario: Check that a declined transaction cannot be reversed
     * def declined = call read('classpath:common/send.feature') { body: '#(txn({ amount: 10051 }))' }
     Given path '/v1/transactions', declined.response.id, 'reversal'
     When method post
     Then status 409
 
-  Scenario: Unknown transaction returns 404
+  Scenario: Check that reversing an unknown transaction returns 404
     Given path '/v1/transactions', 'does-not-exist', 'reversal'
     When method post
     Then status 404
 
-  Scenario: Reversal is queued while the host is down and delivered when it returns
+  Scenario: Check that a reversal is queued while its host is down and delivered when it returns
     * call read('classpath:common/set-host.feature') { host: 'host-a', status: 'down' }
     Given path '/v1/transactions', id, 'reversal'
     When method post

@@ -6,7 +6,7 @@ Feature: Settlement and reconciliation
     * url baseUrl
     * def send = function(o) { return karate.call('classpath:common/send.feature', { body: txn(o) }).response }
 
-  Scenario: Batch totals exclude declined and reversed transactions
+  Scenario: Check that batch totals leave out declined and reversed transactions
     * send({ amount: 10000 })
     * send({ amount: 2500 })
     * send({ type: 'refund', amount: 1500 })
@@ -23,13 +23,13 @@ Feature: Settlement and reconciliation
     And match response.transaction_count == 3
     And match response.totals == { '566': { purchase: 12500, refund: 1500, net: 11000 } }
 
-  Scenario: Closing an empty batch is rejected
+  Scenario: Check that closing an empty batch is rejected with 409
     Given path '/v1/settlement/batches'
     And request {}
     When method post
     Then status 409
 
-  Scenario: Settled transactions cannot be reversed
+  Scenario: Check that a settled transaction cannot be reversed
     * def t = send({})
     Given path '/v1/settlement/batches'
     And request {}
@@ -39,7 +39,7 @@ Feature: Settlement and reconciliation
     When method post
     Then status 409
 
-  Scenario: Host file identical to the switch file reconciles cleanly
+  Scenario: Check that a host file identical to the switch file reconciles cleanly
     * send({ amount: 1000 })
     * send({ amount: 2000 })
     Given path '/v1/settlement/batches'
@@ -60,7 +60,7 @@ Feature: Settlement and reconciliation
     And match response.balanced == true
     And match response.matched == '#[2]'
 
-  Scenario: Reconciliation reports every type of break
+  Scenario: Check that reconciliation reports every type of break (amount, missing, extra, duplicate)
     * def a = send({ amount: 1000 })
     * def b = send({ amount: 2000 })
     * def c = send({ amount: 3000 })

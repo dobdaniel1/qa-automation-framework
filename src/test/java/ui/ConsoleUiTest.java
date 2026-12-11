@@ -13,6 +13,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -55,6 +56,7 @@ class ConsoleUiTest {
     }
 
     @Test
+    @DisplayName("Check that an approved purchase shows its result and a masked row in the table")
     void approvedPurchaseAppearsInTable() {
         console.send("4111111111111111", 10000);
         assertThat(console.result()).containsText("APPROVED 00 Approved");
@@ -64,12 +66,14 @@ class ConsoleUiTest {
     }
 
     @Test
+    @DisplayName("Check that a declined purchase shows its response code and message")
     void declineShowsResponseCode() {
         console.send("4111111111111111", 10051);
         assertThat(console.result()).containsText("DECLINED 51 Insufficient funds");
     }
 
     @Test
+    @DisplayName("Check that a purchase shows the backup host when the primary is set down")
     void failoverVisibleWhenPrimaryIsDown() {
         console.setHost("host-a", "down").send("4111111111111111", 10000);
         assertThat(console.result()).containsText("APPROVED");
@@ -77,6 +81,7 @@ class ConsoleUiTest {
     }
 
     @Test
+    @DisplayName("Check that an operator can reverse one purchase and close a batch that settles only the other")
     void reverseThenSettle() {
         console.send("4111111111111111", 10000);
         assertThat(console.result()).containsText("APPROVED");
@@ -93,6 +98,7 @@ class ConsoleUiTest {
     }
 
     @Test
+    @DisplayName("Check that a wrong operator key is refused and the transactions stay hidden")
     void wrongOperatorKeyIsRefused() {
         Page page = context.newPage();
         ConsolePage fresh = new ConsolePage(page).open(BASE_URL);
